@@ -15,9 +15,12 @@ Require-Bundle: org.eclipse.core.runtime,
  org.junit,
  org.eclipse.tracecompass.tmf.core,
  org.eclipse.tracecompass.analysis.os.linux.core,
+ org.eclipse.tracecompass.analysis.profiling.core,
+ org.eclipse.tracecompass.statesystem.core,
  org.eclipse.jdt.annotation;bundle-version="[2.0.0,3.0.0)";resolution:=optional,
  org.eclipse.tracecompass.testtraces.tracecompass-test-traces-ftrace
 Export-Package: org.eclipse.tracecompass.incubator.ftrace.core.tests,
+ org.eclipse.tracecompass.incubator.ftrace.core.tests.analysis.function,
  org.eclipse.tracecompass.incubator.ftrace.core.tests.event,
  org.eclipse.tracecompass.incubator.ftrace.core.tests.trace
 Import-Package: org.apache.commons.io

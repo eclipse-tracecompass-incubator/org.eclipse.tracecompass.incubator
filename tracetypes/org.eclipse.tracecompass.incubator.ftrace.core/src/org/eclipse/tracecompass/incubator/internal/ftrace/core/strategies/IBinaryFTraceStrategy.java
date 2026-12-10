@@ -14,6 +14,7 @@ package org.eclipse.tracecompass.incubator.internal.ftrace.core.strategies;
 import java.io.IOException;
 
 import org.eclipse.jdt.annotation.Nullable;
+import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.header.BinaryFTraceHeaderInfo;
 import org.eclipse.tracecompass.tmf.core.event.ITmfEvent;
 import org.eclipse.tracecompass.tmf.core.exceptions.TmfTraceException;
 import org.eclipse.tracecompass.tmf.core.trace.ITmfContext;
@@ -68,6 +69,15 @@ public interface IBinaryFTraceStrategy {
      *         provided by the parameter.
      */
     public ITmfContext seekEvent(ITmfLocation location);
+
+    /**
+     * Get the parsed header of the trace
+     *
+     * @return The header of the trace, or null if it is not available
+     */
+    public default @Nullable BinaryFTraceHeaderInfo getHeaderInfo() {
+        return null;
+    }
 
     /**
      * Dispose of the strategy.

@@ -48,6 +48,20 @@
       </type>
    </extension>
    <extension
+         point="org.eclipse.linuxtools.tmf.core.analysis">
+      <module
+            analysis_module="org.eclipse.tracecompass.incubator.internal.ftrace.core.analysis.function.FtraceFunctionCallstackAnalysis"
+            automatic="true"
+            icon="icons/stckframe_obj.gif"
+            id="org.eclipse.tracecompass.incubator.ftrace.analysis.function.callstack"
+            name="%ftrace.function.callstack.name">
+         <tracetype
+               applies="true"
+               class="org.eclipse.tracecompass.incubator.internal.ftrace.core.trace.BinaryFTrace">
+         </tracetype>
+      </module>
+   </extension>
+   <extension
          point="org.eclipse.linuxtools.tmf.analysis.xml.core.files">
       <xmlfile
             file="xml_analyses/FunctionGraph.xml">

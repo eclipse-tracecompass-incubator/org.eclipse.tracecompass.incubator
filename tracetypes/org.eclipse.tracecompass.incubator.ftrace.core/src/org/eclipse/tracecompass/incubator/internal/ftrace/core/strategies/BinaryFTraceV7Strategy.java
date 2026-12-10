@@ -16,7 +16,9 @@ import java.io.IOException;
 import java.util.Arrays;
 
 import org.eclipse.jdt.annotation.NonNull;
+import org.eclipse.jdt.annotation.Nullable;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.event.BinaryFTraceConstants;
+import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.header.BinaryFTraceHeaderInfo;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.header.BinaryFTraceVersion;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.header.BinaryFTraceVersionHeader;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.parser.BinaryFTraceV7Parser;
@@ -88,6 +90,11 @@ public class BinaryFTraceV7Strategy implements IBinaryFTraceStrategy {
     @Override
     public ITmfContext createIterator() throws IOException {
         return fDelegate.createIterator();
+    }
+
+    @Override
+    public @Nullable BinaryFTraceHeaderInfo getHeaderInfo() {
+        return fDelegate.getHeaderInfo();
     }
 
     @Override
