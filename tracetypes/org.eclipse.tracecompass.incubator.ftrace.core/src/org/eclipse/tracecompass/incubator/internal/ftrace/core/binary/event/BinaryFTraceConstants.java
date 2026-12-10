@@ -166,6 +166,11 @@ public final class BinaryFTraceConstants {
      */
     public static final String HEADER_PAGE_SECTION_HEADER = "header_page"; //$NON-NLS-1$
     /**
+     * The magic values at the beginning of every binary FTrace file (all
+     * versions), including the "tracing" string. Must not be modified.
+     */
+    public static final byte[] MAGIC_VALUES = { 0x17, 0x08, 0x44, 't', 'r', 'a', 'c', 'i', 'n', 'g' };
+    /**
      * Label for each trace file option.
      */
     public static final String OPTIONS_SECTION_NAME = "options"; //$NON-NLS-1$

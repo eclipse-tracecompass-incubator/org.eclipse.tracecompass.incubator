@@ -12,6 +12,7 @@
 package org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.parser;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -109,10 +110,29 @@ public class BinaryFTraceFileParser extends AbstractBinaryFTraceFileParser {
      */
     public static BinaryFTraceHeaderInfo parse(String path) throws TmfTraceException {
         try {
+            return parse(path, new BinaryFTraceFileMapping(path));
+        } catch (IOException ex) {
+            throw new TmfTraceException(ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * Parse the binary FTrace header information of a file that is read
+     * through the given mapping.
+     *
+     * @param path
+     *            The path to the file, for reference
+     * @param traceMapping
+     *            The mapping to read the file from
+     * @return A BinaryFTraceHeaderInfo container all the header information
+     * @throws TmfTraceException
+     *             Cannot open or parse the file
+     */
+    public static BinaryFTraceHeaderInfo parse(String path, BinaryFTraceFileMapping traceMapping) throws TmfTraceException {
+        try {
             BinaryFTraceHeaderInfoBuilder builder = new BinaryFTraceHeaderInfoBuilder();
             builder.filePath(path);
 
-            BinaryFTraceFileMapping traceMapping = new BinaryFTraceFileMapping(path);
             BinaryFTraceByteBuffer buffer = new BinaryFTraceByteBuffer(traceMapping);
 
             // Parse initial data section
@@ -157,7 +177,8 @@ public class BinaryFTraceFileParser extends AbstractBinaryFTraceFileParser {
                 builder.cpus(parseFlyRecordSection(buffer, cpuCount, pageSize));
             }
             return builder.build(traceMapping);
-        } catch (IOException ex) {
+        } catch (UncheckedIOException ex) {
+            // The mapping of a compressed file failed to decompress the data
             throw new TmfTraceException(ex.getMessage(), ex);
         }
     }

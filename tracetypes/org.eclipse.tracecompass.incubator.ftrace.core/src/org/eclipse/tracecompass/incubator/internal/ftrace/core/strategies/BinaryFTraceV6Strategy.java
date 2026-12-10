@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.util.Arrays;
 
 import org.eclipse.jdt.annotation.NonNull;
+import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.event.BinaryFTraceConstants;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.context.BinaryFTraceContext;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.context.BinaryFTraceLocation;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.context.BinaryFTraceLocationInfo;
@@ -38,7 +39,6 @@ import org.eclipse.tracecompass.tmf.core.trace.location.ITmfLocation;
  * @author Hoang Thuan Pham
  */
 public class BinaryFTraceV6Strategy implements IBinaryFTraceStrategy {
-    private static final byte[] MAGIC_VALUES = { 0x17, 0x08, 0x44, 't', 'r', 'a', 'c', 'i', 'n', 'g' };
     private BinaryFTraceHeaderInfo fTraceHeaderData;
     @NonNull
     private final BinaryFTrace fFTrace;
@@ -63,15 +63,24 @@ public class BinaryFTraceV6Strategy implements IBinaryFTraceStrategy {
      *         supported
      */
     public static boolean validate(BinaryFTraceVersionHeader versionHeader) {
-        boolean isValidMagicValue = Arrays.equals(MAGIC_VALUES, versionHeader.getMagicValues());
+        boolean isValidMagicValue = Arrays.equals(BinaryFTraceConstants.MAGIC_VALUES, versionHeader.getMagicValues());
         boolean isSupportedVersion = versionHeader.getFTraceVersion().equals(BinaryFTraceVersion.V6);
         return isValidMagicValue && isSupportedVersion;
     }
 
     @Override
     public void initTrace(String path) throws TmfTraceException {
-        // Parse the file header
-        fTraceHeaderData = BinaryFTraceFileParser.parse(path);
+        initTrace(BinaryFTraceFileParser.parse(path));
+    }
+
+    /**
+     * Initialize the trace from an already parsed header
+     *
+     * @param header
+     *            The header of the trace
+     */
+    void initTrace(BinaryFTraceHeaderInfo header) {
+        fTraceHeaderData = header;
 
         // Set the start and (current) end times for this trace
         BinaryFTraceContext ctx = (BinaryFTraceContext) fFTrace.seekEvent(0L);

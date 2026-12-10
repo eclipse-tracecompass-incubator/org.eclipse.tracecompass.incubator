@@ -171,6 +171,11 @@ public class BinaryFTraceCPUPageIterator implements Closeable {
             // the event type length and delta time
             // to load the event lazily later
             int payloadSize = getCurrentEventPayloadSize();
+            if (payloadSize <= 0) {
+                // An event without payload cannot be decoded (it does not even
+                // have a type). It is trailing padding at the end of the page.
+                return;
+            }
 
             // fCurrentOffset may have been modified by getCurrentEventPayloadSize(), pass it
             // after calling the function above

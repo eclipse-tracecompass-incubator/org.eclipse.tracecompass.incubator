@@ -169,6 +169,12 @@ public class BinaryFTraceIteratorHelper {
             return readStringField(fieldData);
         }
 
+        if (formatField.getSize() == 0) {
+            // Flexible array member (e.g. "unsigned long args[]"), it has no
+            // fixed-size payload that can be extracted
+            return ""; //$NON-NLS-1$
+        }
+
         if (formatField.getArrayLength() == 0) {
             // For now for non string type we just print out the pointer value
             byte[] fieldData = extractValue(formatField, data);
