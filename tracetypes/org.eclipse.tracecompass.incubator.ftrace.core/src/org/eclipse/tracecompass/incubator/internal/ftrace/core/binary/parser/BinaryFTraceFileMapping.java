@@ -14,7 +14,7 @@ import java.util.ArrayList;
  * Provides an interface (read only) similar to ByteBuffer, but uses a long
  * index instead of int.
  */
-public final class BinaryFTraceFileMapping {
+public class BinaryFTraceFileMapping {
     /**
      * Length of the file segment mapped by each buffer.
      */
@@ -28,6 +28,18 @@ public final class BinaryFTraceFileMapping {
 
     private final long fLength;
     private ArrayList<MappedByteBuffer> fMappedBuffers = new ArrayList<>();
+
+    /**
+     * Constructor for mappings that do not map a file directly, for example
+     * a mapping over data that is decompressed on demand. Subclasses have to
+     * override all the read methods.
+     *
+     * @param length
+     *            the length of the virtual file
+     */
+    protected BinaryFTraceFileMapping(long length) {
+        fLength = length;
+    }
 
     /**
      * Create a mapping for the given file.

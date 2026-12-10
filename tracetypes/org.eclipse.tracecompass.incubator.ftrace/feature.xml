@@ -24,6 +24,7 @@
       <import plugin="org.eclipse.core.resources"/>
       <import plugin="org.eclipse.tracecompass.common.core"/>
       <import plugin="org.eclipse.tracecompass.analysis.os.linux.core"/>
+      <import plugin="org.eclipse.tracecompass.analysis.profiling.core"/>
       <import plugin="org.eclipse.tracecompass.tmf.core"/>
       <import plugin="org.eclipse.tracecompass.tmf.ui"/>
       <import plugin="com.google.guava"/>

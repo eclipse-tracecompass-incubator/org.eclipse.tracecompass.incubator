@@ -28,9 +28,13 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.jdt.annotation.NonNull;
 import org.eclipse.jdt.annotation.Nullable;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.Activator;
+import org.eclipse.tracecompass.incubator.internal.ftrace.core.analysis.function.FtraceSymbolTable;
+import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.header.BinaryFTraceEventFormat;
+import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.header.BinaryFTraceHeaderInfo;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.header.BinaryFTraceVersionHeader;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.binary.parser.BinaryFTraceFileParser;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.strategies.BinaryFTraceV6Strategy;
+import org.eclipse.tracecompass.incubator.internal.ftrace.core.strategies.BinaryFTraceV7Strategy;
 import org.eclipse.tracecompass.incubator.internal.ftrace.core.strategies.IBinaryFTraceStrategy;
 import org.eclipse.tracecompass.tmf.core.event.ITmfEvent;
 import org.eclipse.tracecompass.tmf.core.exceptions.TmfTraceException;
@@ -57,6 +61,7 @@ public class BinaryFTrace extends GenericFtrace implements ITmfPropertiesProvide
     private static final String REPORT = "report"; //$NON-NLS-1$
     private final @NonNull Map<@NonNull String, @NonNull String> fProperties = new LinkedHashMap<>();
     private IBinaryFTraceStrategy fStrategy;
+    private @Nullable FtraceSymbolTable fSymbols;
 
     @Override
     public IStatus validate(IProject project, String path) {
@@ -154,9 +159,11 @@ public class BinaryFTrace extends GenericFtrace implements ITmfPropertiesProvide
             BinaryFTraceVersionHeader versionHeader = BinaryFTraceFileParser.getFtraceVersionHeader(file.getAbsolutePath());
             if (BinaryFTraceV6Strategy.validate(versionHeader)) {
                 strategy = new BinaryFTraceV6Strategy(this);
+            } else if (BinaryFTraceV7Strategy.validate(versionHeader)) {
+                strategy = new BinaryFTraceV7Strategy(this);
             }
         } catch (TmfTraceException e) {
-            Activator.getInstance().logError("Invalid binary ftrace file.", e); //$NON-NLS-1$
+            Activator.getInstance().logInfo("Invalid binary ftrace file.", e); //$NON-NLS-1$
         }
 
         return strategy;
@@ -183,6 +190,49 @@ public class BinaryFTrace extends GenericFtrace implements ITmfPropertiesProvide
         }
 
         return false;
+    }
+
+    /**
+     * Check if the header of the trace declares an event type. Note that the
+     * header lists all the event types that were available when the trace was
+     * taken, not only the ones that appear in the trace.
+     *
+     * @param eventName
+     *            The name of the event type
+     * @return true if the trace is a binary trace that declares the event type
+     */
+    public boolean hasEventType(String eventName) {
+        IBinaryFTraceStrategy strategy = fStrategy;
+        BinaryFTraceHeaderInfo header = strategy == null ? null : strategy.getHeaderInfo();
+        if (header == null) {
+            return false;
+        }
+        for (BinaryFTraceEventFormat format : header.getFTraceEventFormats().values()) {
+            if (eventName.equals(format.getEventName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Get the table of the kernel symbols of the trace, as saved in the trace
+     * header.
+     *
+     * @return The symbol table, or null if the trace does not have a header
+     */
+    public synchronized @Nullable FtraceSymbolTable getSymbolTable() {
+        FtraceSymbolTable symbols = fSymbols;
+        if (symbols == null) {
+            IBinaryFTraceStrategy strategy = fStrategy;
+            BinaryFTraceHeaderInfo header = strategy == null ? null : strategy.getHeaderInfo();
+            if (header == null) {
+                return null;
+            }
+            symbols = FtraceSymbolTable.fromMapping(header.getFunctionMapping());
+            fSymbols = symbols;
+        }
+        return symbols;
     }
 
     @Override
