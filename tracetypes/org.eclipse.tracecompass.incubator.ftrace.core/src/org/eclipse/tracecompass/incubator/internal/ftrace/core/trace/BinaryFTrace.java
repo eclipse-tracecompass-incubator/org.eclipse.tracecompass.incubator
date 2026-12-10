@@ -159,7 +159,7 @@ public class BinaryFTrace extends GenericFtrace implements ITmfPropertiesProvide
                 strategy = new BinaryFTraceV7Strategy(this);
             }
         } catch (TmfTraceException e) {
-            Activator.getInstance().logError("Invalid binary ftrace file.", e); //$NON-NLS-1$
+            Activator.getInstance().logInfo("Invalid binary ftrace file.", e); //$NON-NLS-1$
         }
 
         return strategy;
